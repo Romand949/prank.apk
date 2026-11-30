@@ -1,4 +1,4 @@
-name: Build APK Ujian Aman
+name: Build APK Kineax (Editor + Kontrol)
 
 on:
   push:
@@ -46,8 +46,14 @@ jobs:
         working-directory: ${{ steps.find.outputs.dir }}
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload APK Kineax Editor
         uses: actions/upload-artifact@v4
         with:
-          name: UjianAman-APK
+          name: Kineax-Editor-APK
           path: ${{ steps.find.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+
+      - name: Upload APK Kineax Kontrol
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kineax-Kontrol-APK
+          path: ${{ steps.find.outputs.dir }}/controller/build/outputs/apk/debug/*.apk
