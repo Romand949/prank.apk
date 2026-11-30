@@ -41,10 +41,22 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.5'
+          cache-read-only: false
 
-      - name: Build APK (debug, langsung bisa diinstall)
+      - name: Build APK (debug, langsung bisa diinstall, otomatis coba ulang kalau kena rate-limit 429)
         working-directory: ${{ steps.find.outputs.dir }}
-        run: gradle assembleDebug --no-daemon
+        run: |
+          n=0
+          until [ "$n" -ge 5 ]; do
+            if gradle assembleDebug --no-daemon; then
+              exit 0
+            fi
+            n=$((n+1))
+            echo "Build gagal (percobaan $n/5), kemungkinan rate-limit dari server Maven. Tunggu lalu coba lagi..."
+            sleep $((30 * n))
+          done
+          echo "Build tetap gagal setelah 5 percobaan."
+          exit 1
 
       - name: Upload APK Kineax Editor
         uses: actions/upload-artifact@v4
